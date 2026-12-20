@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --font-sans: 'Inter Tight', Arial, sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --color-paper: #f4f4f4;
+  --color-ink: #0c0c0c;
+  --color-muted: #555;
+  --color-line: #dedede;
+  --color-rust: #b33213;
+  --color-orange: #f67148;
+  --animate-panel-in: panel-in .35s cubic-bezier(.2,.6,.3,1) both;
+  @keyframes panel-in {
+    from { transform: translateY(6px); }
+    to { transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html:has(#portfolio-menu[open]) { overflow: hidden; }
+  h1, h2, h3 { overflow-wrap: anywhere; }
+  :where(a, button, input, textarea, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  ::selection { background: #ffc4a8; color: #0c0c0c; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}

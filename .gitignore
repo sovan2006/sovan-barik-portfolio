@@ -1,0 +1,12 @@
+node_modules
+.next
+dist
+.DS_Store
+.env
+.env*.local
+backend/.env
+backend/data
+__pycache__
+*.tsbuildinfo
+next-env.d.ts
+*.log
