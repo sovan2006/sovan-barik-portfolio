@@ -1,5 +1,4 @@
-import { getPayload, ValidationError } from 'payload'
-import config from '@payload-config'
+import { saveContactMessage, saveNewsletterSignup } from '@/lib/portfolio-db'
 import { validateSubmission } from '@/lib/portfolio-submission'
 
 const windowMs = 10 * 60 * 1000
@@ -50,13 +49,16 @@ async function readBody(request: Request): Promise<unknown> {
 function sameOrigin(request: Request) {
   const source = request.headers.get('origin')
   if (!source || request.headers.get('sec-fetch-site') === 'cross-site') return false
-  for (const candidate of [request.url, process.env.FIGMA_PUBLIC_URL, process.env.NEXT_PUBLIC_SITE_URL]) {
+  for (const candidate of [request.url, process.env.NEXT_PUBLIC_SITE_URL]) {
     if (!candidate) continue
-    try { if (new URL(candidate).origin === source) return true } catch { /* invalid configured origin */ }
+    try {
+      if (new URL(candidate).origin === source) return true
+    } catch {
+      /* invalid configured origin */
+    }
   }
-  // The managed ingress can terminate HTTPS before forwarding to Next.
   const host = request.headers.get('host')
-  const protocol = request.headers.get('x-forwarded-proto')
+  const protocol = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
   return !!host && (protocol === 'https' || protocol === 'http') && source === `${protocol}://${host}`
 }
 
@@ -70,25 +72,23 @@ export async function POST(request: Request) {
   if (raw === undefined) return reply(413, 'This submission is too large.')
   const validation = validateSubmission(raw)
   if (!validation.ok) return reply(validation.status, validation.message, validation.fields)
+
   const { submission } = validation
   const { kind, data: { email } } = submission
   const bucket = `${kind}:${email}`
   const count = (buckets.get(bucket) ?? 0) + 1
   buckets.set(bucket, count)
   if (count > 5) return reply(429, 'Too many attempts. Please try again later.')
-  const savedNewsletter = 'Your signup has been recorded.'
+
   try {
-    const payload = await getPayload({ config })
     if (kind === 'contact') {
-      await payload.create({ collection: 'contact-messages', data: submission.data, overrideAccess: false, context: { portfolioSubmission: true }, depth: 0 })
+      await saveContactMessage(submission.data)
       return reply(201, 'Your message was saved. Thank you for reaching out.')
     }
-    await payload.create({ collection: 'newsletter-signups', data: { email }, overrideAccess: false, context: { portfolioSubmission: true }, depth: 0 })
-    return reply(200, savedNewsletter)
+    await saveNewsletterSignup(email)
+    return reply(200, 'Your signup has been recorded.')
   } catch (error) {
-    if (kind === 'newsletter' && error instanceof ValidationError && error.data.errors.some(field => field.path === 'email' && /unique|already|duplicate/i.test(field.message))) {
-      return reply(200, savedNewsletter)
-    }
+    console.error('[api/portfolio] failed to persist submission:', error)
     return reply(503, 'The form could not be saved right now. Please try again.')
   }
 }

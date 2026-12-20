@@ -31,9 +31,7 @@ const googleAnalyticsId = sanitizeHtmlAttribute(
 )
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    publicSiteURL || process.env.FIGMA_PUBLIC_URL || "http://localhost:3000",
-  ),
+  metadataBase: new URL(publicSiteURL || "http://localhost:3000"),
   title: { default: title, template: `%s — ${profile.name}` },
   description,
   robots:
