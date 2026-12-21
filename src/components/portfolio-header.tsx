@@ -1,21 +1,24 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { gsap } from 'gsap'
 import { ArrowUpRight, Asterisk, Mail, Menu, Plus, X } from 'lucide-react'
-import { navigation, profile } from '@/portfolio-data'
+import { navigation } from '@/portfolio-data'
+import type { PortfolioContent } from '@/lib/editorial-schema'
 
 const menuOrder = ['Home', 'About', 'Contact', 'Services', 'Blogs', 'Projects']
 const menuLinks = menuOrder.map(label => navigation.find(([name]) => name === label)!)
 
-export function PortfolioHeader({ path }: { path: string }) {
+export function PortfolioHeader({ path, profile }: { path: string; profile: PortfolioContent['settings'] }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const animation = useRef<gsap.core.Timeline | null>(null)
   const active = (href: string) => path === href || (href !== '/' && path.startsWith(`${href}/`))
+
+  useEffect(() => () => { animation.current?.kill() }, [])
 
   function openMenu() {
     const panel = dialog.current
@@ -25,10 +28,13 @@ export function PortfolioHeader({ path }: { path: string }) {
     setMenuOpen(true)
     closeButton.current?.focus()
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    animation.current = gsap.timeline()
-      .fromTo(panel, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .5, ease: 'power4.out' })
-      .fromTo(panel.querySelectorAll('[data-menu-link]'), { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .32, stagger: .045 }, .16)
-      .fromTo(panel.querySelector('[data-menu-meta]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }, .31)
+    gsap.set(panel, { clearProps: 'clipPath' })
+    animation.current = gsap.timeline({ defaults: { ease: 'power4.out' } })
+      .fromTo(panel, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .62 })
+      .fromTo(panel.querySelector('[data-menu-ghost]'), { x: -45, opacity: 0 }, { x: 0, opacity: 1, duration: .8 }, .06)
+      .fromTo(panel.querySelectorAll('[data-menu-link]'), { x: -16, y: 27, opacity: .35 }, { x: 0, y: 0, opacity: 1, duration: .5, stagger: .05 }, .13)
+      .fromTo(panel.querySelector('[data-menu-meta]'), { y: 14, opacity: .35 }, { y: 0, opacity: 1, duration: .52 }, .32)
+      .fromTo(closeButton.current, { rotate: -30, opacity: .55 }, { rotate: 0, opacity: 1, duration: .32 }, .22)
   }
 
   function closeMenu(immediate = false) {
@@ -55,7 +61,7 @@ export function PortfolioHeader({ path }: { path: string }) {
     if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeMenu(true)
   }
 
-  return <header className={`${path === '/' ? 'absolute inset-x-0 top-0 bg-[#53180c]/16' : 'relative bg-[#b33412]'} z-20 border-b border-white/25 text-white`}>
+  return <header data-hero-header={path === '/' ? '' : undefined} className={`${path === '/' ? 'absolute inset-x-0 top-0 bg-[#53180c]/16' : 'relative bg-[#b33412]'} z-20 border-b border-white/25 text-white`}>
     <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-2 focus:z-30 focus:bg-paper focus:p-3 focus:text-ink">Skip to content</a>
     <div className="mx-auto flex h-17 max-w-[1500px] items-center justify-between gap-6 px-5 sm:px-10 lg:px-[min(10.5%,157.5px)]">
       <Link href="/" data-hero-nav className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-lg font-extrabold tracking-[-.065em]">{profile.name}<Asterisk aria-hidden size={15} /></Link>
@@ -63,7 +69,8 @@ export function PortfolioHeader({ path }: { path: string }) {
       <button ref={trigger} type="button" aria-label="Open menu" aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls="portfolio-menu" onClick={openMenu} className="grid size-11 cursor-pointer place-items-center hover:bg-white/12"><Menu aria-hidden size={27} strokeWidth={1.5} /></button>
     </div>
     <dialog id="portfolio-menu" ref={dialog} onClose={resetMenu} onCancel={event => { event.preventDefault(); closeMenu() }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); closeMenu() } }} aria-label="Portfolio menu" className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto border-0 bg-[#110e0df5] text-white backdrop:bg-[#150d0a20]" data-lenis-prevent>
-      <div className="mx-auto max-w-[1500px] px-5 pb-10 sm:px-10 lg:px-[min(10.5%,157.5px)]">
+      <div data-menu-ghost aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-8 overflow-hidden text-center text-[clamp(6rem,19vw,22rem)] leading-none font-black tracking-[-.09em] whitespace-nowrap text-white/5 uppercase">{profile.name}</div>
+      <div className="relative mx-auto max-w-[1500px] px-5 pb-10 sm:px-10 lg:px-[min(10.5%,157.5px)]">
         <div className="flex h-17 items-center justify-between border-b border-white/25">
           <span className="text-lg font-extrabold tracking-[-.065em]">{profile.name} <span className="text-orange">✳</span></span>
           <button ref={closeButton} type="button" aria-label="Close menu" onClick={() => closeMenu()} className="grid size-11 cursor-pointer place-items-center text-white hover:text-orange"><X aria-hidden size={27} /></button>

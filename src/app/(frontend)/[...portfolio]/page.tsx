@@ -2,8 +2,10 @@ import type { Metadata, ResolvingMetadata } from 'next'
 import { notFound } from 'next/navigation'
 import Portfolio from '@/components/portfolio'
 import { articleCovers, articles, navigation, profile, projects } from '@/portfolio-data'
+import { getPublicCatalog } from '@/lib/portfolio-editorial'
 
 export const dynamicParams = false
+export const revalidate = 60
 type Props = { params: Promise<{ portfolio: string[] }> }
 
 const pageDescriptions: Record<string, string> = {
@@ -26,7 +28,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
   const path = `/${(await params).portfolio.join('/')}`
-  const entry = entries.find(item => item.url === path)
+  const original = entries.find(item => item.url === path)
+  if (!original) return {}
+  const current = path.startsWith('/projects/') ? (await getPublicCatalog()).projects.find(project => path === `/projects/${project.slug}`) : undefined
+  const entry = current ? { ...original, name: current.title, description: current.summary, image: current.photo } : original
   if (!entry) return {}
   const inherited = await parent
   const title = `${entry.name} — ${profile.name}`
@@ -43,5 +48,7 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
 export default async function PortfolioPage({ params }: Props) {
   const path = `/${(await params).portfolio.join('/')}`
   if (!entries.some(item => item.url === path)) notFound()
-  return <Portfolio path={path} />
+  const catalog = await getPublicCatalog()
+  if (path.startsWith('/projects/') && !catalog.projects.some(project => path === `/projects/${project.slug}`)) notFound()
+  return <Portfolio path={path} catalog={catalog} />
 }

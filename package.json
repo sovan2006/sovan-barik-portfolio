@@ -7,6 +7,7 @@
     "dev": "next dev --port ${PORT:-3000} --hostname 0.0.0.0",
     "build": "pnpm test:qa:local && next build --webpack",
     "start": "next start -H 0.0.0.0",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate-portfolio.mjs",
     "format": "oxfmt",
     "test:qa": "node --test tests/portfolio-qa.test.mjs",
     "test:qa:local": "node --test --test-name-pattern='^Local:' tests/portfolio-qa.test.mjs"
@@ -16,9 +17,11 @@
     "lenis": "^1.3.32",
     "lucide-react": "^1.94.0",
     "next": "16.4.6",
+    "next-auth": "5.0.0-beta.32",
     "pg": "^8.16.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",

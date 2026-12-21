@@ -7,7 +7,7 @@ function usePortfolioForm(kind: 'contact' | 'newsletter') {
   const sending = useRef(false)
   const formRef = useRef<HTMLFormElement>(null)
   const [ready, setReady] = useState(false)
-  const [state, setState] = useState<{ busy?: boolean; ok?: boolean; message?: string; fields?: Record<string, string> }>({})
+  const [state, setState] = useState<{ busy?: boolean; ok?: boolean; message?: string; fields?: Record<string, string>; unsubscribeCode?: string }>({})
   useEffect(() => { setReady(true) }, [])
   useEffect(() => {
     if (!state.fields) return
@@ -25,7 +25,7 @@ function usePortfolioForm(kind: 'contact' | 'newsletter') {
       const response = await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...values, kind }), signal: AbortSignal.timeout(15_000) })
       const result = await response.json()
       const ok = response.ok && result.ok === true
-      setState({ ok, message: result.message, fields: result.fields })
+      setState({ ok, message: result.message, fields: result.fields, unsubscribeCode: ok ? result.unsubscribeCode : undefined })
       if (ok) form.reset()
     } catch {
       setState({ message: 'The form could not connect. Please try again.' })
@@ -50,6 +50,7 @@ export function MessageForm({ compact = false }: { compact?: boolean }) {
     <label className={`text-sm font-bold ${compact ? 'col-span-full' : ''}`}>{compact ? 'Name' : 'First name'}<input className={input} name="firstName" autoComplete={compact ? 'name' : 'given-name'} required maxLength={80} {...invalid('firstName')} />{error('firstName')}</label>
     {!compact && <label className="text-sm font-bold">Last name <span className="font-normal text-[#d4d4d4]">(optional)</span><input className={input} name="lastName" autoComplete="family-name" maxLength={80} {...invalid('lastName')} />{error('lastName')}</label>}
     <label className="col-span-full text-sm font-bold">Email<input className={input} name="email" type="email" autoComplete="email" required maxLength={254} {...invalid('email')} />{error('email')}</label>
+    {!compact && <label className="col-span-full text-sm font-bold">Subject <span className="font-normal text-[#d4d4d4]">(optional)</span><input className={input} name="subject" maxLength={160} {...invalid('subject')} />{error('subject')}</label>}
     <label className="col-span-full text-sm font-bold">Message<textarea className={input} name="message" rows={compact ? 2 : 5} required minLength={10} maxLength={3000} {...invalid('message')} />{error('message')}</label>
     <div className="col-span-full"><button type="submit" disabled={!ready || state.busy} className={`flex min-h-12 cursor-pointer items-center justify-between gap-4 p-1.5 pl-3 text-sm font-bold uppercase hover:bg-rust hover:text-white disabled:cursor-wait ${compact ? 'w-full bg-ink text-white' : 'bg-paper text-ink'}`}>{state.busy ? 'Saving…' : 'Send message'}<span className="grid size-8 place-items-center bg-rust text-white"><ArrowUpRight aria-hidden size={16} /></span></button>
       <noscript><p className="mt-2 text-sm">Enable JavaScript to send a message, or use the email link in the footer.</p></noscript>
@@ -68,5 +69,7 @@ export function NewsletterForm() {
     <button disabled={!ready || state.busy} type="submit" className="min-h-11 cursor-pointer bg-ink px-3 text-sm font-bold text-white uppercase hover:bg-rust disabled:cursor-wait">{state.busy ? 'Saving…' : 'Subscribe'}</button>
     <noscript><p className="text-sm text-muted">Enable JavaScript to subscribe.</p></noscript>
     <p id={id} role="status" className={`text-sm ${state.message && !state.ok ? 'text-rust' : 'text-muted'}`}>{[state.fields?.email, state.fields?.consent].filter(Boolean).join(' ') || state.message || 'This form records your signup; it does not send an email.'}</p>
+    {state.unsubscribeCode && <code aria-label="Unsubscribe code" className="block bg-paper p-2 text-sm break-all text-ink">{state.unsubscribeCode}</code>}
+    <a href="/unsubscribe" className="inline-flex min-h-11 items-center text-sm font-semibold underline">Manage or unsubscribe</a>
   </form>
 }

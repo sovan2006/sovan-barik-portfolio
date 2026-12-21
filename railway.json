@@ -1,0 +1,12 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "buildCommand": "NODE_ENV=production PORTFOLIO_BOOTSTRAP_BUILD=1 pnpm build"
+  },
+  "deploy": {
+    "preDeployCommand": "pnpm db:migrate",
+    "startCommand": "pnpm start",
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 90
+  }
+}

@@ -1,0 +1,3 @@
+# Technical SEO
+
+Final suite validated unique titles, descriptions, canonical origin/path, Open Graph image metadata, Twitter card tags, one H1 on 22 pages, and 404 behavior. Local development with no approved origin has empty sitemap and `noindex`; isolated production build with the reserved `https://portfolio.example` test origin includes 22 absolute sitemap URLs. Production indexing stays opt-in and requires the Make site indexing flag, a valid HTTPS canonical origin, and `PORTFOLIO_ALLOW_INDEXING=true`. This run did not enable indexing or test a public crawler. Person structured data is present in source; a third-party rich result preview was not run.

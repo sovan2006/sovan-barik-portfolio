@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovan Barik portfolio QA evidence</title>
+<style>
+body{font:1rem/1.55 system-ui,sans-serif;color:#201710;background:#fff8ed;margin:0 auto;padding:2rem;max-width:52rem}h1,h2{line-height:1.2}strong,a{color:#9a2b10}li{margin:.45rem 0}a:focus-visible{outline:3px solid #9a2b10;outline-offset:4px}
+</style>
+<main>
+<h1>Portfolio QA evidence</h1>
+<p><strong>NO-GO:</strong> production delivery, contact persistence and essential browser acceptance checks are not verified.</p>
+<h2>Observed results</h2>
+<ul>
+<li>Baseline HTTP suite: 12/13 passed.</li>
+<li>Final HTTP suites: 15/15 passed in development and isolated production.</li>
+<li>Responsive document overflow: 782/782 measurements across 22 pages and custom 404.</li>
+<li>Sampled axe-core regression: two contrast failures corrected; no violations on the seven-page retest. Manual checks remain.</li>
+<li>Production build and TypeScript passed. Nothing was published.</li>
+</ul>
+<h2>Evidence</h2>
+<ul>
+<li><a href="00_executive_summary.md">Executive summary</a></li>
+<li><a href="01_architecture_audit.md">Architecture and route map</a></li>
+<li><a href="defect_tracker.csv">Defect tracker</a></li>
+<li><a href="test_case_matrix.csv">Coverage matrix</a></li>
+<li><a href="junit_results.xml">Automated production run</a></li>
+<li><a href="18_final_qa_signoff.md">Sign-off and release gates</a></li>
+</ul>
+</main>
+</html>

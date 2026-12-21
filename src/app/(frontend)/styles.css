@@ -11,18 +11,59 @@
   --color-line: #dedede;
   --color-rust: #b33213;
   --color-orange: #f67148;
-  --animate-panel-in: panel-in .35s cubic-bezier(.2,.6,.3,1) both;
+  --ease-editorial: cubic-bezier(.22,1,.36,1);
+  --animate-panel-in: panel-in .48s var(--ease-editorial) backwards;
+  --animate-headline-in: headline-in .82s var(--ease-editorial) backwards;
+  --animate-portrait-in: portrait-in .9s var(--ease-editorial) backwards;
+  --animate-project-float: project-float 7s ease-in-out var(--preview-delay,0s) infinite;
+  --animate-project-modal-in: project-modal-in .32s var(--ease-editorial) both;
+  --animate-project-modal-out: project-modal-out .18s ease both;
+  --animate-project-entry: project-entry .58s var(--ease-editorial) backwards;
+  @keyframes project-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+  }
+  @keyframes project-modal-in {
+    from { opacity: .5; scale: .965; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes project-modal-out {
+    to { opacity: 0; scale: .975; }
+  }
   @keyframes panel-in {
-    from { transform: translateY(6px); }
-    to { transform: translateY(0); }
+    from { translate: 0 .9rem; opacity: .4; }
+    to { translate: 0; opacity: 1; }
+  }
+  @keyframes headline-in {
+    from { clip-path: inset(0 0 84% 0); translate: 0 .38em; opacity: .3; }
+    to { clip-path: inset(-15% -5% -25% -5%); translate: 0; opacity: 1; }
+  }
+  @keyframes portrait-in {
+    from { clip-path: inset(8% 0 25% 0); scale: 1.025; opacity: .28; }
+    to { clip-path: inset(0); scale: 1; opacity: 1; }
+  }
+  @keyframes project-entry {
+    from { translate: 0 13px; opacity: .72; }
+    to { translate: 0; opacity: 1; }
   }
 }
 
 @layer base {
-  html:has(#portfolio-menu[open]) { overflow: hidden; }
+  html:has(#portfolio-menu[open], [data-project-modal][open]) { overflow: hidden; scrollbar-gutter: stable; }
   h1, h2, h3 { overflow-wrap: anywhere; }
   :where(a, button, input, textarea, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   ::selection { background: #ffc4a8; color: #0c0c0c; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-hero-name] h1 { animation: var(--animate-headline-in); }
+    [data-hero-grid], [data-hero-ghost] { animation: var(--animate-panel-in); animation-delay: 130ms; }
+    [data-hero-name] p { animation: var(--animate-panel-in); animation-delay: 210ms; }
+    [data-hero-image] { animation: var(--animate-portrait-in); animation-delay: 260ms; }
+    [data-hero-intro] { animation: var(--animate-panel-in); animation-delay: 340ms; }
+    [data-hero-project]:not(:focus-visible) { animation: var(--animate-panel-in); animation-delay: 490ms; }
+    [data-hero-profile]:not(:focus-visible) { animation: var(--animate-panel-in); animation-delay: 570ms; }
+    [data-hero-header]:not(:focus-within) > div { animation: var(--animate-panel-in); animation-delay: 620ms; }
+    [data-project-entry]:not(:focus-within) { animation: var(--animate-project-entry); }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }

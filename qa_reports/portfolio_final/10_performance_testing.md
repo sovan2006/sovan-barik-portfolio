@@ -1,0 +1,5 @@
+# Performance
+
+Clean install and optimized production build passed. Both before and after prerender public pages. `public/portfolio` was 15 MiB on disk including documents and responsive variants, not a page transfer measurement. Largest observed file was the AIVI letter of intent at 1,916,095 bytes; it loads on explicit navigation, not with the home page. The lease hook limits live previews to two concurrent mounts.
+
+The 48px profile avatar previously referenced the 95,374-byte hero file. It now uses a 4,282-byte derivative, 95.5% smaller in isolation. This is not total page savings: desktop can share the previous large resource, while a small viewport using the responsive hero source can avoid the second large resource. The original portrait is unchanged. The final browser decoded both images, measured the avatar at 48×48 CSS px, and did not repeat the earlier image warnings in the sampled console. No valid Lighthouse series, representative LCP/INP/CLS/FCP/TBT/TTFB, CPU/memory trace, or production transfer/bundle comparison was collected. No performance target is marked PASS. Deliberately no placeholder `lighthouse_results.json` masquerading as tool output.

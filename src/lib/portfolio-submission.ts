@@ -1,9 +1,9 @@
 const emailPattern = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
-const contactFields = ['kind', 'website', 'firstName', 'lastName', 'email', 'message']
+const contactFields = ['kind', 'website', 'firstName', 'lastName', 'email', 'subject', 'message']
 const newsletterFields = ['kind', 'website', 'email', 'consent']
 
 type Submission =
-  | { kind: 'contact'; data: { firstName: string; lastName: string; email: string; message: string } }
+  | { kind: 'contact'; data: { firstName: string; lastName: string; email: string; subject?: string; message: string } }
   | { kind: 'newsletter'; data: { email: string } }
 type Rejected = { ok: false; status: 400 | 422; message: string; fields?: Record<string, string> }
 
@@ -32,9 +32,11 @@ export function validateSubmission(raw: unknown): { ok: true; submission: Submis
   const firstName = text('firstName')
   const lastName = text('lastName')
   const message = text('message')
+  const subject = text('subject')
   if (!firstName || firstName.length > 80) fields.firstName = 'Enter a name of up to 80 characters.'
   if (lastName.length > 80) fields.lastName = 'Use no more than 80 characters.'
   if (message.length < 10 || message.length > 3000) fields.message = 'Enter a message between 10 and 3,000 characters.'
+  if (subject.length > 160 || /[\r\n]/.test(subject)) fields.subject = 'Enter a single-line subject of up to 160 characters.'
   if (Object.keys(fields).length) return invalid()
-  return { ok: true, submission: { kind, data: { firstName, lastName, email, message } } }
+  return { ok: true, submission: { kind, data: { firstName, lastName, email, ...(subject && { subject }), message } } }
 }

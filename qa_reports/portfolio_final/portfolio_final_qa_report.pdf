@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1861 >>
+stream
+BT /F1 10 Tf 13 TL 44 754 Td
+(SOVAN BARIK PORTFOLIO - FINAL QA SUMMARY) Tj T*
+() Tj T*
+(NO-GO: production delivery and form persistence remain unverified.) Tj T*
+(Nothing was deployed, merged, published, or pushed.) Tj T*
+() Tj T*
+(AUTOMATED REGRESSION) Tj T*
+(Baseline HTTP: 12 passed, 1 failed. Final HTTP: 15 passed, 0 failed,) Tj T*
+(0 skipped, in each of Make development and isolated Next.js production.) Tj T*
+(Frozen install, TypeScript and production build passed.) Tj T*
+(22 public pages returned successful HTML; a custom 404 was verified.) Tj T*
+() Tj T*
+(RESPONSIVE AND ACCESSIBILITY) Tj T*
+(782 of 782 viewport measurements showed no horizontal document overflow) Tj T*
+(across 22 public pages and the custom 404 in portrait and landscape.) Tj T*
+(Two contrast defects were corrected. Final sampled axe-core scans on seven) Tj T*
+(routes found no violations; incomplete rules still require manual checks.) Tj T*
+() Tj T*
+(FUNCTIONAL AND SECURITY) Tj T*
+(Preview controls, injected iframe failure, case-study navigation and a mocked) Tj T*
+(contact failure passed. Real remote inference was not exercised. All four) Tj T*
+(featured demo entry URLs returned HTTP 200. Dependency audit: zero advisories) Tj T*
+(reported in the registry response; not an application security certification.) Tj T*
+() Tj T*
+(FINDINGS AND RELEASE GATES) Tj T*
+(8 findings: P0 0; P1 2 open; P2 4 fixed; P3 2 fixed. Open: Make deploy) Tj T*
+(verification lacks a deploy script and the preview database is unconfigured.) Tj T*
+(Cross-browser, trusted keyboard, screen-reader, and performance acceptance) Tj T*
+(remain unverified. Do not enable publication until approval and verification.) Tj T*
+() Tj T*
+(EVIDENCE) Tj T*
+(See qa_reports/portfolio_final/ for architecture, test matrix, tracker,) Tj T*
+(JUnit, responsive probe, detailed reports and rollback plan.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2224
+%%EOF

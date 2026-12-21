@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="Local: the canonical site URL accepts an HTTPS origin and rejects invalid configuration" time="0.001867" classname="test"/>
+	<testcase name="Local: portfolio data lists the approved education details without academic grades" time="0.000926" classname="test"/>
+	<testcase name="Local: project and article slugs, routes, and project category configuration are consistent" time="0.000533" classname="test"/>
+	<testcase name="Local: featured live previews use the intended deployments and desktop proportions" time="0.000286" classname="test"/>
+	<testcase name="Local: every project has a case study and performance charts have labeled evidence" time="0.000294" classname="test"/>
+	<testcase name="Local: checked-out media and every mapped image candidate are real binary files" time="0.058565" classname="test"/>
+	<testcase name="Local: AIVI completion certificate has an image preview and retains the PDF" time="0.000973" classname="test"/>
+	<testcase name="Local: contact validation trims values and handles exact field boundaries" time="0.000485" classname="test"/>
+	<testcase name="Local: newsletter requires affirmative consent and validates the email; malformed inputs never produce a submission" time="0.000380" classname="test"/>
+	<testcase name="public routes have successful responses, an H1, and route-specific metadata" time="0.193754" classname="test"/>
+	<testcase name="sitemap enumerates the configured canonical origin only; unknown case studies return the custom 404" time="0.030758" classname="test"/>
+	<testcase name="internship experience links serve all attachments in the documented formats" time="0.025336" classname="test"/>
+	<testcase name="server-rendered forms cannot default to GET; download and form method contract work" time="0.030632" classname="test"/>
+	<testcase name="unverified demos remain labeled and are not presented as available" time="0.011244" classname="test"/>
+	<testcase name="all portfolio WebPs and the social card are served as image bytes" time="0.202558" classname="test"/>
+	<!-- tests 15 -->
+	<!-- suites 0 -->
+	<!-- pass 15 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 666.211328 -->
+</testsuites>

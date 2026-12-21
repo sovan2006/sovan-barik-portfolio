@@ -1,0 +1,25 @@
+id,case,status,scope_or_evidence
+T01,TypeScript,PASS,pnpm exec tsc --noEmit
+T02,Frozen install,PASS,Clean baseline archive
+T03,Optimized build and production startup,PASS,Next standalone process bound to loopback during verification
+T04,Automated local plus HTTP suite on Make,PASS,15 of 15
+T05,Automated local plus HTTP suite on isolated production,PASS,15 of 15; JUnit
+T06,Homepage required widths,PASS,17 of 17 document overflow checks
+T07,All routes and custom 404 resize,PASS,23 routes at 34 viewports; 782 width and height measurements
+T08,Menu and gallery navigation,PASS,Synthetic click and cancel plus history
+T09,Sampled embedded window lifecycle,PASS,Toggle fullscreen same frame refresh and injected failure
+T10,Real contact persistence,BLOCKED,No authorized test database
+T11,Contact error handling and duplicate click,PASS,Intercepted 503; one request and draft retained
+T12,LinkedIn URL fetch,BLOCKED,HTTP 999; profile not verified
+T13,Public external destination responses,PASS,16 other checked URLs returned 200
+T14,Production delivery verification,BLOCKED,Missing Make deploy script
+T15,Cross-engine acceptance,BLOCKED,No authorized cross-engine automation channel used
+T16,Trusted keyboard and screen reader sign-off,BLOCKED,Only synthetic DOM interactions and source checks
+T17,Lighthouse and field performance,BLOCKED,No representative benchmark context
+T18,Dependency advisory scan,PASS,Zero advisories in registry response
+T19,Live inference and actual cross-origin interaction,SKIPPED,No remote inputs or inference authorized
+T20,Pixel comparison and device screenshot set,BLOCKED,DOM snapshots replace media with placeholders
+T21,ESLint,SKIPPED,No configured ESLint suite
+T22,Hosted CI run,SKIPPED,No push approved
+T23,Deployment and indexing activation,SKIPPED,Not approved
+T24,Sampled axe-core final scan,PASS,Seven routes with no reported violations; two rule groups incomplete

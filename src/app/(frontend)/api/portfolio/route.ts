@@ -1,5 +1,6 @@
 import { saveContactMessage, saveNewsletterSignup } from '@/lib/portfolio-db'
 import { validateSubmission } from '@/lib/portfolio-submission'
+import { parsePortfolioOrigin } from '@/lib/portfolio-origin'
 
 const windowMs = 10 * 60 * 1000
 const byteLimit = 16_384
@@ -7,9 +8,9 @@ let windowStart = 0
 let attempts = 0
 const buckets = new Map<string, number>()
 
-function reply(status: number, message: string, fields?: Record<string, string>) {
+function reply(status: number, message: string, fields?: Record<string, string>, unsubscribeCode?: string) {
   return Response.json(
-    { ok: status < 400, message, fields },
+    { ok: status < 400, message, fields, unsubscribeCode },
     { status, headers: { 'Cache-Control': 'no-store', ...(status === 429 ? { 'Retry-After': '600' } : {}) } },
   )
 }
@@ -49,17 +50,9 @@ async function readBody(request: Request): Promise<unknown> {
 function sameOrigin(request: Request) {
   const source = request.headers.get('origin')
   if (!source || request.headers.get('sec-fetch-site') === 'cross-site') return false
-  for (const candidate of [request.url, process.env.NEXT_PUBLIC_SITE_URL]) {
-    if (!candidate) continue
-    try {
-      if (new URL(candidate).origin === source) return true
-    } catch {
-      /* invalid configured origin */
-    }
-  }
-  const host = request.headers.get('host')
-  const protocol = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
-  return !!host && (protocol === 'https' || protocol === 'http') && source === `${protocol}://${host}`
+  const configured = parsePortfolioOrigin(process.env.NEXT_PUBLIC_SITE_URL)
+    ?? parsePortfolioOrigin(process.env.FIGMA_PUBLIC_URL)
+  return source === (configured ?? new URL(request.url).origin)
 }
 
 export async function POST(request: Request) {
@@ -85,10 +78,10 @@ export async function POST(request: Request) {
       await saveContactMessage(submission.data)
       return reply(201, 'Your message was saved. Thank you for reaching out.')
     }
-    await saveNewsletterSignup(email)
-    return reply(200, 'Your signup has been recorded.')
-  } catch (error) {
-    console.error('[api/portfolio] failed to persist submission:', error)
+    const code = await saveNewsletterSignup(email)
+    return reply(200, code ? 'Your signup has been recorded. Save your unsubscribe code.' : 'No change was made to an existing signup.', undefined, code)
+  } catch {
+    console.error('[api/portfolio] submission could not be persisted')
     return reply(503, 'The form could not be saved right now. Please try again.')
   }
 }

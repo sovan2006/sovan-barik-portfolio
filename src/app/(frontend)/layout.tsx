@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Script from "next/script"
 import { profile } from "@/portfolio-data"
 import { BodyCustomCode, renderHeadCustomCode } from "@/lib/make-custom-code"
+import { parsePortfolioOrigin } from "@/lib/portfolio-origin"
 import {
   makeSiteSettings,
   sanitizeHtmlAttribute,
@@ -16,8 +17,8 @@ const description =
   'Portfolio of Sovan Barik, an AI/ML engineer and B.Tech CSE student building RAG, NLP, computer vision, and full-stack AI applications.'
 const favicon = makeSiteSettings.icons?.icon ?? "/favicon.svg"
 const socialImage = makeSiteSettings.openGraph?.image ?? '/portfolio/social-card.jpg'
-const publicSiteURL = process.env.NEXT_PUBLIC_SITE_URL
-const indexable = makeSiteSettings.robots?.index === true && publicSiteURL?.startsWith('https://') && process.env.PORTFOLIO_ALLOW_INDEXING === 'true'
+const publicSiteURL = parsePortfolioOrigin(process.env.NEXT_PUBLIC_SITE_URL)
+const indexable = makeSiteSettings.robots?.index === true && !!publicSiteURL && process.env.PORTFOLIO_ALLOW_INDEXING === 'true'
 const identity = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -64,7 +65,6 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   const language = sanitizeHtmlAttribute(makeSiteSettings.language) || "en"
-  const addBypassLinks = makeSiteSettings.accessibility?.addBypassLinks === true
   const customScripts = makeSiteSettings.customScripts
 
   return (
@@ -76,11 +76,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-paper text-ink antialiased">
         <BodyCustomCode html={customScripts?.bodyStart} />
-        {addBypassLinks && (
-          <a className="figma-bypass-link" href="#root">
-            Skip to content
-          </a>
-        )}
         <div id="root" tabIndex={-1}>
           {children}
         </div>

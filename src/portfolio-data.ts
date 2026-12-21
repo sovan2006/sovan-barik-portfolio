@@ -44,29 +44,49 @@ const photoAsset = (folder: string, name: string, alt: string) => {
   const base = `/portfolio/${folder}/${name}`
   return { src: `${base}.webp`, srcSet: `${base}-480.webp 480w, ${base}-960.webp 960w, ${base}.webp 1600w`, alt }
 }
-const editorialPhoto = (name: string, alt: string) => photoAsset('editorial-media', name, alt)
+const editorialPhoto = (name: string, alt: string, width = 1600) => {
+  const base = `/portfolio/photography/${name}`
+  const middle = width > 960 ? `${base}-960.webp 960w, ` : ''
+  return { src: `${base}.webp`, srcSet: `${base}-480.webp 480w, ${middle}${base}.webp ${width}w`, alt }
+}
 const screenshot = (name: string, alt: string) => photoAsset('project-captures', name, alt)
 
-const workspacePhoto = (name: string, alt: string) => {
-  const base = `/portfolio/editorial-media/${name}`
-  return { src: `${base}.webp`, srcSet: `${base}-480.webp 480w, ${base}-768.webp 768w, ${base}-1280.webp 1280w, ${base}.webp 1536w`, alt }
+export const workspacePhotos = {
+  about: editorialPhoto('research-workspace', 'Laptop and two desktop monitors displaying code on a daylit workstation'),
+  aboutDesk: editorialPhoto('about-desk', 'Laptop, notebook and pencil on a light desk beside a plant'),
+  aboutNetworks: editorialPhoto('about-networks', 'Orange network cables plugged into rack-mounted equipment'),
+  aboutNotebook: editorialPhoto('about-notebook', 'Open spiral notebook on a light wood desk'),
+  education: editorialPhoto('mdu-library', 'Vivekananda Library entrance and landscaped grounds at Maharshi Dayanand University, Rohtak', 800),
+  contact: editorialPhoto('contact-workspace', 'Daylit meeting room with wood floors, a simple table and a tall plant'),
+  contactDesk: editorialPhoto('contact-desk', 'Notebook and pen on a white desk beside small plants'),
+  skills: editorialPhoto('research-hardware', 'Central aisle framed by rows of server racks'),
+  resultsDocuments: editorialPhoto('results-documents', 'Overhead view of printed charts and notes on a research table'),
+  resultsReliability: editorialPhoto('results-reliability', 'Terminal output on a laptop screen'),
+  resultsDemo: editorialPhoto('results-demo', 'Overhead view of an editorial team working with laptops and paper notes'),
 }
 
-export const workspacePhotos = {
-  about: workspacePhoto('research-workspace', 'Editorial illustration of an AI research workspace with dual monitors and a notebook'),
-  education: workspacePhoto('engineering-study', 'Editorial illustration of engineering textbooks and a laptop in a sunlit study space'),
-  contact: workspacePhoto('contact-workspace', 'Editorial illustration of a dimly lit technology workspace'),
-}
+export const photoCredits = {
+  education: { author: 'MDU Rohtak', source: 'https://commons.wikimedia.org/wiki/File:Vivekanand_Library_At_MDU_Campus..jpg', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/', edits: 'Resized and converted to WebP' },
+  suvidha: { author: 'Mhmd.abdrzg', source: 'https://commons.wikimedia.org/wiki/File:Tomato_Greenhouse_in_a_Libyan_Farm.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', edits: 'Cropped and converted to WebP' },
+  vision: { author: 'Stussll', source: 'https://commons.wikimedia.org/wiki/File:Tomato_plants_being_grown_in_a_greenhouse.jpg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', edits: 'Cropped and converted to WebP' },
+  leaf: { author: 'Dwight Sipler', source: 'https://commons.wikimedia.org/wiki/File:Late_blight_on_tomato_leaf_(7871756748).jpg', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/', edits: 'Cropped and converted to WebP' },
+} as const
 
 export const expertisePhotos = {
-  ai: editorialPhoto('applied-ai', 'AI engineer comparing annotated documents with language-model evaluation results'),
-  modelTraining: editorialPhoto('note-training', 'Monitors showing training curves in a model experimentation workspace'),
-  backend: editorialPhoto('note-validation', 'Python workspace with API input validation and test results on a monitor'),
-  pipelines: editorialPhoto('note-pipelines', 'Workstation with a data pipeline diagram and tabular records'),
+  ai: editorialPhoto('applied-ai', 'Eyeglasses in front of a monitor displaying source code'),
+  modelTraining: editorialPhoto('note-training', 'Laptop and tablet displaying data visualizations'),
+  backend: editorialPhoto('note-validation', 'Close-up of input validation code on a monitor'),
+  pipelines: editorialPhoto('note-pipelines', 'Printed charts and data tables next to a laptop'),
 }
 
 export const projectFilters = ['All Projects', 'Generative AI', 'NLP', 'Computer Vision', 'Deep Learning', 'Machine Learning'] as const
 type ProjectFilter = Exclude<(typeof projectFilters)[number], 'All Projects'>
+const desktopPreview = { width: 1440, height: 900 } as const
+export type ProjectPreview = {
+  viewport: { width: number; height: number }
+  embedding: 'allowed' | 'blocked'
+  delay: number
+}
 export type Project = {
   slug: string
   shortName: string
@@ -74,9 +94,18 @@ export type Project = {
   category: string
   filters: readonly ProjectFilter[]
   photo: ReturnType<typeof screenshot>
+  context?: { photo: ReturnType<typeof editorialPhoto>; caption: string; credit?: keyof typeof photoCredits }
   archived?: boolean
   extra?: readonly { photo: ReturnType<typeof screenshot>; caption: string }[]
   featured?: boolean
+  galleryCategory?: string
+  caseStudy: {
+    audience: string
+    dataset: string
+    decision: string
+    next: string
+    scores?: { split: string; values: readonly { label: string; percent: number }[] }
+  }
   summary: string
   metric: string
   stack: readonly string[]
@@ -91,12 +120,14 @@ export type Project = {
   github: string
   demo?: string
   demoStatus?: 'unverified'
+  preview?: ProjectPreview
 }
 
 export const projects: readonly Project[] = [
   {
     slug: 'hybrid-rag-knowledge-assistant', shortName: 'DocuMind AI', title: 'DocuMind AI — Intelligent PDF Knowledge Assistant', category: 'Generative AI · RAG · Full-Stack AI', filters: ['Generative AI', 'NLP'], featured: true,
     photo: screenshot('documind', 'DocuMind AI document workspace with chat, PDF library, and source evidence panel'),
+    context: { photo: editorialPhoto('context-documents', 'Open book with papers on a warm study desk'), caption: 'Source material · The documents behind a research question' },
     summary: 'Upload PDFs, ask questions, and get context-aware answers with citations back to the source documents.',
     metric: '2 retrieval methods · dense + BM25', stack: ['Python', 'FastAPI', 'React', 'TypeScript', 'LangChain', 'Gemini', 'ChromaDB', 'BM25', 'Sentence Transformers', 'Docker'],
     problem: 'Relevant evidence may be spread across multiple documents, making manual lookup slow and hard to audit.',
@@ -108,11 +139,15 @@ export const projects: readonly Project[] = [
     deployment: 'The React workspace is hosted on Netlify. The FastAPI service can be packaged with Docker.',
     limitations: 'Indexing and answering require a reachable FastAPI backend configured with Gemini credentials. Use non-sensitive sample PDFs on shared deployments.',
     github: 'https://github.com/sovan2006/AI-PDF-Chatbot',
+    galleryCategory: 'Generative AI / RAG',
+    caseStudy: { audience: 'Readers and researchers who need to trace answers back to source material.', dataset: 'User-supplied PDFs form the searchable corpus. Sentence Transformers embed the extracted chunks; Gemini produces answers from retrieved evidence.', decision: 'Dense retrieval covers paraphrases while BM25 can recover exact terms. Citations let readers inspect the evidence rather than relying on the generated answer alone.', next: 'Build a labeled, non-sensitive evaluation set and report recall at k and citation accuracy before tuning generation.' },
     demo: 'https://documind-ai-sovan.netlify.app/',
+    preview: { viewport: desktopPreview, embedding: 'allowed', delay: 0 },
   },
   {
     slug: 'ai-text-summarization-api', shortName: 'SummarIQ AI', title: 'SummarIQ AI — Intelligent Text & Dialogue Summarizer', category: 'Generative AI · NLP · Transformers', filters: ['Generative AI', 'NLP', 'Deep Learning'], featured: true,
     photo: screenshot('summariq', 'SummarIQ AI homepage with a blue-and-white document illustration and summarization workspace preview'),
+    context: { photo: editorialPhoto('context-transcripts', 'Notebook, tablet and computer keyboard on a sunlit desk'), caption: 'Research notes · From long conversations to a concise record' },
     summary: 'Turns conversations, meeting transcripts, chat logs, and long text into concise summaries with a fine-tuned transformer.',
     metric: 'T5-Small fine-tuned on SAMSum', stack: ['Python', 'PyTorch', 'Hugging Face Transformers', 'T5-Small', 'SAMSum', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Tailwind CSS'],
     problem: 'Long transcripts and conversations can be difficult to review and share.',
@@ -124,11 +159,15 @@ export const projects: readonly Project[] = [
     deployment: 'The React/Vite frontend is hosted on Netlify; FastAPI serves model inference separately.',
     limitations: 'The public homepage loads, but the documented deep link to the summarizer did not load directly during verification. Generation requires a reachable backend, and summaries should be checked against the source.',
     github: 'https://github.com/sovan2006/text-summarizer-fastapi',
+    galleryCategory: 'NLP / Transformers',
+    caseStudy: { audience: 'Readers reviewing meeting transcripts, chats, or long conversations.', dataset: 'SAMSum pairs short conversations with human-written summaries for fine-tuning T5-Small.', decision: 'The comparison view keeps the source available while reviewing generated text, separating the inference step from review and export.', next: 'Evaluate factual consistency on held-out examples and test longer transcripts separately from SAMSum conversations.' },
     demo: 'https://lustrous-elf-519a00.netlify.app/',
+    preview: { viewport: desktopPreview, embedding: 'allowed', delay: -1.8 },
   },
   {
     slug: 'supportsense-ai', shortName: 'SupportSense AI', title: 'SupportSense AI — Customer Support Intelligence', category: 'NLP · Deep Learning', filters: ['NLP', 'Deep Learning'], featured: true,
     photo: screenshot('supportsense', 'SupportSense AI dashboard with a blue neural network graphic, model cards, and intent analytics navigation'),
+    context: { photo: editorialPhoto('context-support', 'Customer support agents wearing headsets at a shared workstation'), caption: 'Customer support · Editorial photograph, not the project team' },
     summary: 'Classifies customer support queries by intent and exposes confidence, model comparison, and dataset exploration in a React dashboard.',
     metric: '99.50% ANN test accuracy · notebook', stack: ['Python', 'TensorFlow', 'Keras', 'ANN', 'LSTM', 'NLP', 'FastAPI', 'React', 'TypeScript', 'Tailwind CSS'],
     problem: 'Support messages can be difficult to triage consistently when users describe the same issue in different ways.',
@@ -140,11 +179,15 @@ export const projects: readonly Project[] = [
     deployment: 'The React dashboard is on Netlify. Live inference and API-backed features use a separate FastAPI service.',
     limitations: 'Live predictions require a configured backend. Confidence scores are model outputs, not guarantees of correctness on new support traffic.',
     github: 'https://github.com/sovan2006/SupportSense',
+    galleryCategory: 'NLP / Deep Learning',
+    caseStudy: { audience: 'Support workflow builders and analysts exploring how incoming messages can be routed by intent.', dataset: '26,872 reference examples across 27 intents; the notebook compares ANN and LSTM models on its test split.', decision: 'Compare two model families and surface their predicted label and confidence instead of treating every routed message as equally certain.', next: 'Measure per-intent precision and recall on fresh support text and test a low-confidence manual-review path.', scores: { split: 'Notebook test accuracy', values: [{ label: 'ANN', percent: 99.5 }, { label: 'LSTM', percent: 98.57 }] } },
     demo: 'https://supportsense-ai.netlify.app/',
+    preview: { viewport: desktopPreview, embedding: 'allowed', delay: -3.2 },
   },
   {
     slug: 'plant-disease-detection', shortName: 'AgriVision AI', title: 'AgriVision AI — AI-Powered Plant Disease Detection', category: 'Computer Vision · Deep Learning', filters: ['Computer Vision', 'Deep Learning'], featured: true,
     photo: screenshot('agrivision', 'AgriVision AI green crop-health homepage with a leaf photograph and model overview'),
+    context: { photo: editorialPhoto('context-leaf', 'Dark late blight lesions on the surface of a tomato leaf'), caption: 'Field reference · Late blight on a tomato leaf; not a model prediction', credit: 'leaf' },
     summary: 'Classifies healthy and diseased plant leaf images using computer vision and EfficientNetB0 transfer learning.',
     metric: '96.94% validation accuracy · notebook', stack: ['Python', 'TensorFlow', 'Keras', 'CNN', 'EfficientNetB0', 'Transfer Learning', 'Streamlit'],
     problem: 'Similar-looking leaf symptoms are difficult to distinguish from an image alone.',
@@ -156,7 +199,10 @@ export const projects: readonly Project[] = [
     deployment: 'The public AgriVision site is hosted on Netlify. The original Streamlit implementation is documented in the repository.',
     limitations: 'The separately hosted frontend integration is not documented in the repository. PlantVillage results do not establish reliability under field conditions.',
     github: 'https://github.com/sovan2006/plant-disease-detection-cnn-transfer-learning',
+    galleryCategory: 'Computer Vision',
+    caseStudy: { audience: 'Learners and researchers experimenting with image-based crop symptom classification.', dataset: 'PlantVillage provides 54,305 labeled leaf images in 38 classes. The notebook compares a baseline CNN with an EfficientNetB0 transfer-learning model.', decision: 'Transfer learning reuses learned image features; the class prediction and confidence are shown together without presenting either as a field diagnosis.', next: 'Validate on independently collected field images with clutter, varying lighting, and different cameras.', scores: { split: 'Notebook validation accuracy', values: [{ label: 'EfficientNetB0', percent: 96.94 }] } },
     demo: 'https://agrivision-ai-sovan.netlify.app/',
+    preview: { viewport: desktopPreview, embedding: 'allowed', delay: -4.6 },
   },
   {
     slug: 'sonar-rock-vs-mine', shortName: 'SONAR', title: 'SONAR — Underwater Object Classification', category: 'Machine Learning', filters: ['Machine Learning'],
@@ -172,6 +218,7 @@ export const projects: readonly Project[] = [
     deployment: 'The prediction interface is hosted on Render.',
     limitations: 'This is a benchmark demonstration only, not a system for identifying objects in the field.',
     github: 'https://github.com/sovan2006/SONAR-Rock-vs-Mine-Prediction',
+    caseStudy: { audience: 'Students learning binary classification from numerical measurements.', dataset: 'The benchmark represents each observation with 60 frequency-derived measurements and a binary class label.', decision: 'A logistic regression baseline makes it possible to explore the tabular classification problem without requiring an image model or field data.', next: 'Publish cross-validation results and per-class errors on the benchmark; keep the demo separate from operational use.' },
     demo: 'https://sonar-rock-vs-mine-prediction.onrender.com/',
     demoStatus: 'unverified',
   },
@@ -190,6 +237,7 @@ export const projects: readonly Project[] = [
     deployment: 'The web form is hosted on Render.',
     limitations: 'Educational only. Do not enter card details or use predictions to authorize or deny a payment.',
     github: 'https://github.com/sovan2006/Credit_card_Fraud_Detection',
+    caseStudy: { audience: 'Learners studying class imbalance in transaction classification.', dataset: 'The model uses structured transaction features; the portfolio demo is not intended for real payment data.', decision: 'The form exposes an example classification while the evaluation discussion separates fraud-class precision and recall from overall accuracy.', next: 'Compare precision–recall curves and threshold trade-offs on a held-out split before making any performance claim.' },
     demo: 'https://credit-card-fraud-detection-1s7i.onrender.com',
     demoStatus: 'unverified',
   },
@@ -208,6 +256,7 @@ export const projects: readonly Project[] = [
     deployment: 'Source and an archived interface screenshot are available on GitHub.',
     limitations: 'The Render page loads but uses browser-side rules rather than the repository’s trained classifier, so it is not linked as a live model demo. Do not use this experiment for lending decisions.',
     github: 'https://github.com/sovan2006/Loan-Approval-Prediction',
+    caseStudy: { audience: 'Learners practicing categorical preprocessing and serving a tabular model.', dataset: 'Applicant, credit and loan attributes are represented as categorical and numeric features for a logistic regression model.', decision: 'The archived interface is shown separately from the model artifact because the public browser rules do not establish parity with the trained classifier.', next: 'Verify feature parity end to end and document the benchmark split before considering a new model-backed demo.' },
   },
   {
     slug: 'stock-price-forecasting', shortName: 'Stock Forecasting', title: 'Stock Price Forecasting', category: 'Deep Learning · Time-Series Analysis', filters: ['Deep Learning'],
@@ -225,13 +274,23 @@ export const projects: readonly Project[] = [
     deployment: 'Source and archived dashboard screenshots are available on GitHub. The documented Railway deployment returned HTTP 404 during verification.',
     limitations: 'This educational experiment is not investment advice or evidence of trading performance.',
     github: 'https://github.com/sovan2006/Stock-Price-Prediction',
+    caseStudy: { audience: 'Learners exploring sequence models for historical market data.', dataset: 'Historical S&P 500 prices are scaled and represented as sequences for next-day closing-price forecasting with an LSTM.', decision: 'The archived chart compares historical observations with an example next-step forecast, not an out-of-sample accuracy measurement.', next: 'Compare against a last-value baseline with time-ordered walk-forward evaluation and report errors in price units.' },
   },
 ]
+
+export const portfolioAttachmentPath = '/portfolio/attachments/'
 
 export const experience = [
   {
     role: 'Artificial Intelligence Engineer Intern', company: 'AIVI Intelligence Pvt. Ltd.', dates: '20 September 2026 – 17 December 2026',
-    photo: editorialPhoto('experience-aivi', 'Editorial artwork of an engineer reviewing an interview lifecycle diagram and Python backend tests'),
+    photo: editorialPhoto('experience-aivi', 'Developer holding a phone beside a laptop displaying source code'),
+    photoCaption: 'Software development workspace · Editorial photograph, not AIVI premises',
+    documents: [
+      ['Internship completion certificate', 'aivi-completion-certificate.jpg', { width: 1876, height: 1318 }],
+      ['Internship completion certificate', 'aivi-completion-certificate.pdf'],
+      ['Internship offer letter', 'aivi-offer-letter.pdf'],
+      ['Letter of intent', 'aivi-letter-of-intent.pdf'],
+    ],
     details: [
       'Led interview orchestration and conversation flow development, implementing a deterministic six-stage interview lifecycle.',
       'Developed Python and Pydantic contracts for session metadata, versioning, and serialization.',
@@ -241,7 +300,13 @@ export const experience = [
   },
   {
     role: 'Machine Learning Intern', company: 'Suvidha Foundation', dates: 'February 2026 – April 2026',
-    photo: editorialPhoto('experience-suvidha', 'Editorial artwork of a researcher comparing crop detection annotations and training curves'),
+    photo: editorialPhoto('experience-suvidha', 'Tomato plants inside a greenhouse on a farm in Libya'),
+    photoCaption: 'Greenhouse crops · Field context, not a Suvidha site or training sample',
+    documents: [
+      ['Internship completion certificate', 'suvidha-completion-certificate.jpeg', { width: 1100, height: 700 }],
+      ['Letter of recommendation', 'suvidha-recommendation.pdf'],
+      ['Internship offer letter', 'suvidha-offer-letter.pdf'],
+    ],
     details: [
       'Developed and evaluated YOLO-based crop and weed detectors using Python and PyTorch.',
       'Prepared and annotated computer vision datasets using OpenCV and trained models in Kaggle GPU environments.',
@@ -262,11 +327,11 @@ export const skills = [
 
 export const services = [
   ['Artificial Intelligence', 'Applied AI for document question answering and text summarization.', ['NLP', 'Python', 'Hugging Face'], projects[1].slug, expertisePhotos.ai],
-  ['Full-Stack Development', 'React workspaces that connect model inference to user-facing predictions.', ['React', 'TypeScript', 'FastAPI'], projects[2].slug, editorialPhoto('full-stack', 'Editorial illustration of a full-stack workstation with code and interface previews')],
+  ['Full-Stack Development', 'React workspaces that connect model inference to user-facing predictions.', ['React', 'TypeScript', 'FastAPI'], projects[2].slug, editorialPhoto('full-stack', 'Overhead view of a development desk with a laptop and external displays')],
   ['Machine Learning', 'Training, validating and deploying classification and predictive models.', ['TensorFlow', 'PyTorch', 'Scikit-learn'], projects[2].slug, expertisePhotos.modelTraining],
-  ['Computer Vision', 'Transfer learning for leaf classification and YOLO for agricultural object detection.', ['EfficientNetB0', 'TensorFlow', 'YOLO'], projects[3].slug, editorialPhoto('agricultural-vision', 'Editorial illustration of agricultural computer vision with plant imagery and detection analysis')],
+  ['Computer Vision', 'Transfer learning for leaf classification and YOLO for agricultural object detection.', ['EfficientNetB0', 'TensorFlow', 'YOLO'], projects[3].slug, editorialPhoto('agricultural-vision', 'Rows of tomato plants growing in a greenhouse', 960)],
   ['Backend Engineering', 'Python inference APIs and deterministic session logic with typed data contracts.', ['FastAPI', 'Pydantic', 'REST APIs'], projects[1].slug, expertisePhotos.backend],
-  ['Generative AI', 'Document-grounded assistants using hybrid retrieval and source attribution.', ['LLMs', 'RAG', 'LangChain'], projects[0].slug, editorialPhoto('rag', 'Researcher comparing printed sources with a document question-answering workspace')],
+  ['Generative AI', 'Document-grounded assistants using hybrid retrieval and source attribution.', ['LLMs', 'RAG', 'LangChain'], projects[0].slug, editorialPhoto('rag', 'Overhead view of a reader comparing an open book with a laptop')],
   ['Data Engineering', 'Dataset preparation, feature engineering and preprocessing for model training.', ['SQL', 'Pandas', 'NumPy'], projects[5].slug, expertisePhotos.pipelines],
 ] as const
 
@@ -289,12 +354,12 @@ export const articles = [
 ] as const
 
 export const articleCovers: Record<(typeof articles)[number][0], ReturnType<typeof editorialPhoto>> = {
-  'trustworthy-rag': editorialPhoto('note-rag', 'Research workspace with a document viewer and annotated printed evidence'),
-  'api-boundaries': editorialPhoto('note-api', 'Engineering workstation with server request flows on two monitors'),
-  'baseline-first': expertisePhotos.modelTraining,
-  'observable-pipelines': expertisePhotos.pipelines,
-  'accessible-states': editorialPhoto('note-empty', 'Design reviewer inspecting an application empty state'),
-  'validation-layers': expertisePhotos.backend,
-  'latency-budgets': editorialPhoto('note-latency', 'Performance profiling timeline on an engineering monitor'),
-  'ship-smaller': editorialPhoto('note-deploy', 'Deployment pipeline and release status on a workstation'),
+  'trustworthy-rag': editorialPhoto('note-rag', 'Hands comparing printed charts at a wooden research table'),
+  'api-boundaries': editorialPhoto('note-api', 'Network switch with visible Ethernet connections'),
+  'baseline-first': editorialPhoto('note-baseline', 'Printed charts being compared with handwritten notes'),
+  'observable-pipelines': editorialPhoto('note-observability', 'Overhead view of a desk with a laptop, tablet and notebook'),
+  'accessible-states': editorialPhoto('note-empty', 'Three white letter tiles spelling WEB against an empty charcoal surface'),
+  'validation-layers': editorialPhoto('note-input', 'Close-up of a source code editor with syntax highlighting'),
+  'latency-budgets': editorialPhoto('note-latency', 'Two monitors at a workstation with low ambient lighting'),
+  'ship-smaller': editorialPhoto('note-deploy', 'Close-up of a code editor on a development monitor'),
 }
